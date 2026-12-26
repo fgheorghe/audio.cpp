@@ -1,0 +1,20 @@
+services:
+  audio-cpp:
+    build: .
+    container_name: audio_cpp_vulkan
+    restart: unless-stopped
+    ports:
+      - "8180:8080"
+    devices:
+      - /dev/dri:/dev/dri  # Grants access to GPU rendering nodes
+    volumes:
+      - ${MODELS_DIR:-./models}:/opt/models
+      - ./audio.cpp:/opt/audio.cpp
+      - ./voices:/opt/audio.cpp/assets/voices:Z
+      - ./entrypoint.sh:/opt/entrypoint.sh
+      - ./config:/opt/audio.cpp/config
+    environment:
+      - GGML_VK_VISIBLE_DEVICES=${GGML_VK_VISIBLE_DEVICES:-1}
+      - HF_TOKEN=${HF_TOKEN:?HF_TOKEN not set on host}
+    entrypoint: ["/bin/bash", "/opt/entrypoint.sh"]
+
